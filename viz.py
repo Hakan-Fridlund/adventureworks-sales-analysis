@@ -1,5 +1,5 @@
 """
-Module for palette and visualization settings
+Module for palette, visualization settings and plot functions.
 """
 
 import seaborn as sns
