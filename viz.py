@@ -1,5 +1,5 @@
 """
-Module for palette and visualization settings,
+Module for palette and visualization settings
 """
 
 import seaborn as sns
@@ -7,6 +7,9 @@ import seaborn as sns
 # import plotly.io as pio
 # import plotly.graph_objects as go
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter
+import matplotlib.dates as mdates
+import pandas as pd
 
 
 # custom okabe_ito optimized for tritanopi, best overall
@@ -21,12 +24,12 @@ glasbey_20 = ["#CC0036","#0994D4","#28540C","#600C84","#A20C60","#6660FC","#9050
               "#D86C3C", "#0000EA","#9678C0","#593500","#F6548A","#08008A","#978700","#006A9C",
               "#843C84","#D08404","#781E36","#0A8640",]
 
-# makes the palette cyclic for more than 20 colors, max is now 60
+# makes the palette cyclic for more than 20 colors
 glasbey_20 = glasbey_20 * 3
 
 
-MARKERS = ["o", "s", "^", "D", "v", "P", "X", "*"]
-DASHES = ["", (4, 1.5), (3, 1.25, 1.5, 1.25)]  # "" = solid line
+MARKERS = ['o', 's', '^', 'D', 'v', 'P', 'X', '*']
+DASHES = ['', (4, 1.5), (3, 1.25, 1.5, 1.25)]  # "" = solid line
 
 
 PALETTES: dict[str, list[str]] = {'okabe_ito': okabe_ito,
@@ -108,3 +111,63 @@ plt.rcParams['savefig.facecolor'] = 'white'
 #     legend=dict(font=dict(size=10), title=dict(font=dict(size=11)))))
 
 # pio.templates.default = "simple_white+project"
+
+def plot_category_sales(dataframe: pd.DataFrame, palette: list) -> None:
+    """Plot total sales by product category."""
+
+    n_categories = dataframe['Category'].nunique()
+
+    fig, ax = plt.subplots()
+    bars = ax.bar(dataframe['Category'], dataframe['SalesAmount'], color=palette[:n_categories])
+
+    ax.bar_label(bars, fmt=lambda v: f"{v / 1_000_000:.1f} M", padding=4)
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v / 1_000_000:.0f} M"))
+
+    ax.set_title("Sales by Product Category")
+    ax.set_xlabel("Product Category")
+    ax.set_ylabel("Sales Amount (Millions)")
+
+    plt.tight_layout()
+    plt.show()
+
+
+def plot_monthly_sales(dataframe: pd.DataFrame, palette: list) -> None:
+    """Plot total sales per calendar month."""
+
+    plot_data = dataframe.assign(Month=pd.to_datetime(dataframe[['OrderYear', 'OrderMonth']]
+            .rename(columns={'OrderYear': 'year', 'OrderMonth': 'month'}).assign(day=1)))
+
+    fig, ax = plt.subplots()
+    sns.lineplot(data=plot_data, x='Month', y='SalesAmount', marker='o', color=palette[7], ax=ax)
+
+    ax.xaxis.set_major_locator(mdates.MonthLocator(interval=3))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m'))
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v / 1_000_000:.1f} M"))
+    fig.autofmt_xdate(rotation=45)
+
+    ax.set_title("Monthly Sales")
+    ax.set_xlabel("Month (YYYY-MM)")
+    ax.set_ylabel("Sales Amount")
+
+    plt.tight_layout()
+    plt.show()
+
+def plot_monthly_sales_by_year(dataframe: pd.DataFrame, palette: list) -> None:
+    """Compare monthly sales across years."""
+
+    n_years = dataframe['OrderYear'].nunique()
+
+    fig, ax = plt.subplots()
+    sns.lineplot(data=dataframe.assign(Year=dataframe['OrderYear'].astype(str)),
+                 x='OrderMonth', y='SalesAmount', hue='Year', palette=palette[:n_years],
+                 markers=MARKERS[:n_years],dashes=False, style='Year', ax=ax)
+
+    ax.set_xticks(range(1, 13))
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v / 1_000_000:.1f} M"))
+
+    ax.set_title("Monthly Sales by Year")
+    ax.set_xlabel("Month")
+    ax.set_ylabel("Sales Amount")
+
+    plt.tight_layout()
+    plt.show()
