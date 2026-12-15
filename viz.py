@@ -152,6 +152,7 @@ def plot_monthly_sales(dataframe: pd.DataFrame, palette: list) -> None:
     plt.tight_layout()
     plt.show()
 
+
 def plot_monthly_sales_by_year(dataframe: pd.DataFrame, palette: list) -> None:
     """Compare monthly sales across years."""
 
@@ -168,6 +169,27 @@ def plot_monthly_sales_by_year(dataframe: pd.DataFrame, palette: list) -> None:
     ax.set_title("Monthly Sales by Year")
     ax.set_xlabel("Month")
     ax.set_ylabel("Sales Amount")
+
+    plt.tight_layout()
+    plt.show()
+
+
+def plot_region_sales(dataframe: pd.DataFrame, palette: list) -> None:
+    """Plot total sales by region."""
+
+    n_regions = dataframe['Region'].nunique()
+
+    fig, ax = plt.subplots()
+    bars = ax.bar(dataframe['Region'],dataframe['SalesAmount'],color=palette[:n_regions])
+
+    ax.bar_label(bars, fmt=lambda v: f"{v / 1_000_000:.1f} M", padding=4)
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v / 1_000_000:.0f} M"))
+
+    ax.set_title("Sales by Region")
+    ax.set_xlabel("Region")
+    ax.set_ylabel("Sales Amount (Millions)")
+
+    plt.xticks(rotation=45, ha="right")
 
     plt.tight_layout()
     plt.show()
