@@ -81,11 +81,14 @@ SELECT
     SUM(sod.LineTotal) AS SalesAmount,
     COUNT(DISTINCT soh.CustomerID) AS CustomerCount
 FROM Sales.SalesOrderHeader AS soh
-JOIN Sales.SalesOrderDetail AS sod
+INNER JOIN Sales.SalesOrderDetail AS sod
     ON soh.SalesOrderID = sod.SalesOrderID
 LEFT JOIN Sales.SalesTerritory AS st
     ON soh.TerritoryID = st.TerritoryID
-GROUP BY
-    COALESCE(st.Name, N'Saknar region')
+GROUP BY COALESCE(st.Name, N'Saknar region')
+ORDER BY SalesAmount DESC;
 
---
+-- Från SalesOrderHeader lägger vi till SalesOrderDetail med INNER JOIN för att få med ordrar som har orderdetaljer för att kunna använda LineTotal
+-- Vi lägger till SalesTerritory med LEFT JOIN för att få med ordrar som eventuellt saknar region
+-- Grupperas av regionsnamnet och sorteras efter SalesAmount
+-- Visar Region, Totalsumma och antal unika kunder.
