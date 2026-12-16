@@ -112,8 +112,8 @@ plt.rcParams['savefig.facecolor'] = 'white'
 
 # pio.templates.default = "simple_white+project"
 
-def plot_category_sales(dataframe: pd.DataFrame, palette: list) -> None:
-    """Plot total sales by product category."""
+def plot_category_sales(dataframe: pd.DataFrame,palette: list, start_date: str = None, end_date: str = None) -> None:
+    """Plot total sales by product category and shows period if argument is given"""
 
     n_categories = dataframe['Category'].nunique()
 
@@ -124,6 +124,11 @@ def plot_category_sales(dataframe: pd.DataFrame, palette: list) -> None:
     ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v / 1_000_000:.0f} M"))
 
     ax.set_title("Sales by Product Category")
+
+    if start_date is not None and end_date is not None:
+        display_end_date = pd.to_datetime(end_date) - pd.Timedelta(days=1)
+        ax.set_title(f"Sales by Product Category\n{start_date} – {display_end_date:%Y-%m-%d}")
+
     ax.set_xlabel("Product Category")
     ax.set_ylabel("Sales Amount (Millions)")
 
