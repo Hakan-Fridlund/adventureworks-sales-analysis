@@ -64,7 +64,3 @@ Make sure the local SQL Server database is running and the connection settings a
 
 Run all cells from beginning to end to reproduce the analysis.
 
-## Deliverables
-
-- A Jupyter Notebook containing SQL queries, retrieved results, validation, visualizations and explanations.
-- A short recorded presentation demonstrating one of the three analyses.
