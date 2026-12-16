@@ -50,15 +50,11 @@ The database backup is not included in this repository.
 
 ### 2. Install dependencies
 
-Install the Python packages listed in requirements.txt.
+Install the Python packages: pip install -r requirements.txt. Microsoft ODBC Driver 18 for SQL Server must also be installed separately.
 
 ### 3. Configure the database connection
 
-Use the supplied connection code from `Anslutning SQL.ipynb` in the course materials.
-
-Configure the server, port and authentication method in the connection settings.
-
-Do not store database passwords or other credentials in the repository.
+Edit the settings cell at the top of the notebook (server, port, auth, username). For SQL login, set auth = "sql"; the password is requested when the cell runs. trust_local_certificate = True is intended only for a local server with a self-signed certificate. The helper file viz.py must be in the same folder as the notebook.
 
 ### 4. Run the notebook
 
@@ -68,11 +64,3 @@ Make sure the local SQL Server database is running and the connection settings a
 
 Run all cells from beginning to end to reproduce the analysis.
 
-## Deliverables
-
-- A Jupyter Notebook containing SQL queries, retrieved results, validation, visualizations and explanations.
-- A short recorded presentation demonstrating one of the three analyses.
-
-## Project status
-
-Work in progress.
