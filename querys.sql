@@ -1,7 +1,7 @@
 SELECT Top 5 *
 From Sales.SalesOrderHeader;
 
--- Viktiga kolumner: SalesOrderID (PK), OrderDate, CustomerID, TerritoryID, (SubTotal, OnlineOrderFlag)
+-- Viktiga kolumner: SalesOrderID, OrderDate, CustomerID, TerritoryID, (SubTotal, OnlineOrderFlag)
 
 SELECT Top 5 *
 From Sales.SalesOrderDetail;
@@ -92,3 +92,27 @@ ORDER BY SalesAmount DESC;
 -- Vi lägger till SalesTerritory med LEFT JOIN för att få med ordrar som eventuellt saknar region
 -- Grupperas av regionsnamnet och sorteras efter SalesAmount
 -- Visar Region, Totalsumma och antal unika kunder.
+
+
+
+SELECT SUM(LineTotal) AS TotalSales
+FROM Sales.SalesOrderDetail;
+
+-- Kontroll av totalförsäljningen via SalesOrderDetail för att kunna kontrollmäta mot summorna vi får i pyhton aggregering
+
+
+
+SELECT
+    COUNT(*) AS OrderRowCount,
+    COUNT(DISTINCT soh.CustomerID) AS CustomerCount
+FROM Sales.SalesOrderHeader AS soh
+INNER JOIN Sales.SalesOrderDetail AS sod
+    ON soh.SalesOrderID = sod.SalesOrderID
+INNER JOIN Sales.SalesTerritory AS st
+    ON soh.TerritoryID = st.TerritoryID
+WHERE st.Name = 'Southwest';
+
+-- Från SalesOrderHeader lägger vi till SalesOrderID och SalesTerritory för att kunna räkna fram unika rader
+-- Filtrerar på regionsnamnet 'Southwest' för att kontrollräkna resultat på kunder
+-- Visar totalt antal rader som OrderRowCount och antal unika kunder.
+
